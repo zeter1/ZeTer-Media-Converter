@@ -3,19 +3,7 @@ name: Validate Python source
 on:
   push:
     branches: [main]
-    paths:
-      - '**/*.py'
-      - 'docs/CODE_INDEX.md'
-      - 'docs/CODE_MAP.json'
-      - 'AGENTS.md'
-      - '.github/workflows/validate.yml'
   pull_request:
-    paths:
-      - '**/*.py'
-      - 'docs/CODE_INDEX.md'
-      - 'docs/CODE_MAP.json'
-      - 'AGENTS.md'
-      - '.github/workflows/validate.yml'
 
 permissions:
   contents: read
@@ -30,7 +18,20 @@ jobs:
           python-version: '3.12'
       - name: Verify architecture and imports
         run: python tools/verify_project.py
+      - name: Install coverage tool
+        run: python -m pip install "coverage==7.18.0"
       - name: Test run lifecycle
-        run: python -B tools/test_audio_run_regressions.py
+        run: python -B -m coverage run --branch --parallel-mode --source=videovaudio tools/test_audio_run_regressions.py
       - name: Test completion notifications (headless)
-        run: python -B tools/test_completion_notification.py
+        run: python -B -m coverage run --branch --parallel-mode --source=videovaudio tools/test_completion_notification.py
+      - name: Combine coverage data
+        run: python -m coverage combine
+      - name: Generate Cobertura report
+        run: python -m coverage xml -o coverage.xml
+      - name: Upload coverage report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: zeter-coverage
+          path: coverage.xml
+          if-no-files-found: error
+          retention-days: 30
