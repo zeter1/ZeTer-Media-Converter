@@ -23,6 +23,11 @@ python tools/find_owner.py "ключевые слова изменения"
 ```
 
 ## Runtime smoke
+Workflow [Validate Python source](../.github/workflows/validate.yml) объединяет
+покрытие пакета `videovaudio` из headless-тестов жизненного цикла аудиозадач
+и уведомлений. В успешном запуске файл `coverage.xml` доступен в артефакте
+`zeter-coverage`. Аудиорегрессии с FFmpeg запускаются отдельно при сборке.
+
 Регрессии уведомлений: `python -B tools/test_completion_notification.py`.
 `python -B tools/test_completion_notification.py --gui` дополнительно создаёт
 изолированное настоящее окно Tkinter с искусственными путями, без инициализации
