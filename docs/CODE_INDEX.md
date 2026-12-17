@@ -9,34 +9,34 @@
 | Модуль | LOC | Назначение |
 |---|---:|---|
 | `videovaudio/app.py` | 147 | Application composition root. |
-| `videovaudio/audio/file_conversion.py` | 506 | Single-video -> MP3 conversion, fallback and validation. |
-| `videovaudio/audio/folder_workflow.py` | 988 | End-to-end workflow for one audio-course folder. |
-| `videovaudio/audio/probe.py` | 148 | FFprobe parsing and audio metadata helpers. |
+| `videovaudio/audio/file_conversion.py` | 546 | Single-video -> MP3 conversion, fallback and validation. |
+| `videovaudio/audio/folder_workflow.py` | 1097 | End-to-end workflow for one audio-course folder. |
+| `videovaudio/audio/probe.py` | 155 | FFprobe parsing and audio metadata helpers. |
 | `videovaudio/audio/split.py` | 715 | Split a full MP3 into validated <=10-hour outputs. |
 | `videovaudio/core/audio_contract.py` | 98 | Audio invariants, duration tolerances and concat manifest helpers. |
 | `videovaudio/core/ffmpeg.py` | 318 | Shared FFmpeg command helpers and failure classification. |
 | `videovaudio/core/paths.py` | 122 | Path normalization, output naming and filesystem-facing helpers. |
 | `videovaudio/diagnostics/codex_report.py` | 315 | Codex-focused prioritization and improvement report. |
 | `videovaudio/diagnostics/common.py` | 40 | Time and source hashing helpers shared by diagnostics/runtime identity. |
-| `videovaudio/diagnostics/events.py` | 428 | Structured problem events, deduplication and recovery linkage. |
-| `videovaudio/diagnostics/health.py` | 172 | Compact cross-run health history and regression baseline. |
+| `videovaudio/diagnostics/events.py` | 437 | Structured problem events, deduplication and recovery linkage. |
+| `videovaudio/diagnostics/health.py` | 178 | Compact cross-run health history and regression baseline. |
 | `videovaudio/diagnostics/integrity.py` | 243 | Structural and semantic consistency checks for diagnostic artifacts. |
 | `videovaudio/diagnostics/io_health.py` | 155 | Reliability monitoring for diagnostic files and atomic state writes. |
 | `videovaudio/diagnostics/lifecycle.py` | 332 | Active-run state, heartbeat, exception hooks and shutdown lifecycle. |
-| `videovaudio/diagnostics/resources.py` | 269 | Resource sampling and aggregated run metrics. |
+| `videovaudio/diagnostics/resources.py` | 280 | Resource sampling and aggregated run metrics. |
 | `videovaudio/diagnostics/run_reports.py` | 389 | Per-run diagnostic files, summary/report persistence and latest-run indexes. |
 | `videovaudio/dialogs.py` | 218 | Custom Tkinter dialogs. |
 | `videovaudio/notifications.py` | 114 | Persistent completion window and Windows Explorer navigation (Tk thread only). |
-| `videovaudio/process_runner.py` | 380 | Subprocess lifecycle, cancellation, timeout and process log retention. |
+| `videovaudio/process_runner.py` | 389 | Subprocess lifecycle, cancellation, timeout and process log retention. |
 | `videovaudio/queues.py` | 260 | Audio/video folder queues, validation and queue widgets state. |
-| `videovaudio/run/audio.py` | 366 | Audio queue run orchestration and start action. |
+| `videovaudio/run/audio.py` | 367 | Audio queue run orchestration and start action. |
 | `videovaudio/run/lifecycle.py` | 51 | Shared run completion/UI restoration. |
 | `videovaudio/run/video.py` | 301 | Video queue run orchestration and start action. |
 | `videovaudio/storage/atomic.py` | 101 | Atomic file replacement/read-write primitives. |
 | `videovaudio/storage/logging_setup.py` | 332 | Session directories, Python logging and diagnostic artifact setup. |
 | `videovaudio/storage/maintenance.py` | 337 | Log retention, compression and stale artifact cleanup. |
 | `videovaudio/storage/media_scan.py` | 132 | Supported-media discovery and natural ordering. |
-| `videovaudio/storage/runtime.py` | 220 | Runtime/build identity, tool versions and log storage metrics. |
+| `videovaudio/storage/runtime.py` | 227 | Runtime/build identity, tool versions and log storage metrics. |
 | `videovaudio/ui.py` | 297 | Tkinter interface construction and UI-thread helper methods. |
 | `videovaudio/video/folder_workflow.py` | 369 | End-to-end workflow for one course folder in video-merge mode. |
 | `videovaudio/video/operations.py` | 395 | Reusable video normalize/concat/split/group/publish operations. |
@@ -47,22 +47,22 @@
 ### `videovaudio/audio/file_conversion.py`
 
 - `CODEX-PHASE A1` — строка 37: build the primary/fallback FFmpeg command.
-- `CODEX-PHASE A2` — строка 68: run the primary MP3 conversion attempt.
-- `CODEX-PHASE A3` — строка 83: classify failure and execute the libmp3lame compatibility fallback when applicable.
-- `CODEX-PHASE A4` — строка 249: validate staged audio before publishing the per-video MP3.
-- `CODEX-PHASE A5` — строка 470: terminal invalid/missing output handling.
+- `CODEX-PHASE A2` — строка 70: run the primary MP3 conversion attempt.
+- `CODEX-PHASE A3` — строка 85: classify failure and execute the libmp3lame compatibility fallback when applicable.
+- `CODEX-PHASE A4` — строка 251: validate staged audio before publishing the per-video MP3.
+- `CODEX-PHASE A5` — строка 510: terminal invalid/missing output handling.
 
 ### `videovaudio/audio/folder_workflow.py`
 
-- `CODEX-PHASE F1` — строка 97: initialize folder state, UI and summary.
-- `CODEX-PHASE F2` — строка 139: scan/validate source media before creating outputs.
-- `CODEX-PHASE F3` — строка 215: prepare directories and preserve previous outputs.
-- `CODEX-PHASE F4` — строка 255: parallel per-video conversion and progress collection.
-- `CODEX-PHASE F5` — строка 433: aggregate conversion metrics and validate MP3 profiles/skips.
-- `CODEX-PHASE F6` — строка 512: concatenate all valid MP3 files; fallback to transcode if copy fails.
-- `CODEX-PHASE F7` — строка 636: verify concat duration and repair timeline mismatch if needed.
-- `CODEX-PHASE F8` — строка 884: split validated full audio into <=10-hour final parts.
-- `CODEX-PHASE F9` — строка 956: unconditional temp cleanup and final active-state update.
+- `CODEX-PHASE F1` — строка 135: initialize folder state, UI and summary.
+- `CODEX-PHASE F2` — строка 177: scan/validate source media before creating outputs.
+- `CODEX-PHASE F3` — строка 253: prepare directories and preserve previous outputs.
+- `CODEX-PHASE F4` — строка 293: parallel per-video conversion and progress collection.
+- `CODEX-PHASE F5` — строка 496: aggregate conversion metrics and validate MP3 profiles/skips.
+- `CODEX-PHASE F6` — строка 575: concatenate all valid MP3 files; fallback to transcode if copy fails.
+- `CODEX-PHASE F7` — строка 727: verify concat duration and repair timeline mismatch if needed.
+- `CODEX-PHASE F8` — строка 981: split validated full audio into <=10-hour final parts.
+- `CODEX-PHASE F9` — строка 1060: unconditional temp cleanup and final active-state update.
 
 ### `videovaudio/audio/split.py`
 
@@ -74,10 +74,10 @@
 
 ### `videovaudio/process_runner.py`
 
-- `CODEX-PHASE P1` — строка 139: finalize process output, retention and slow-process diagnostics.
-- `CODEX-PHASE P2` — строка 218: launch child process and register live process context.
-- `CODEX-PHASE P3` — строка 263: poll cancel/fatal-output/timeout/process-exit conditions.
-- `CODEX-PHASE P4` — строка 340: persist footer, classify timeout and return CompletedProcess metadata.
+- `CODEX-PHASE P1` — строка 143: finalize process output, retention and slow-process diagnostics.
+- `CODEX-PHASE P2` — строка 222: launch child process and register live process context.
+- `CODEX-PHASE P3` — строка 259: poll cancel/fatal-output/timeout/process-exit conditions.
+- `CODEX-PHASE P4` — строка 349: persist footer, classify timeout and return CompletedProcess metadata.
 
 ### `videovaudio/video/folder_workflow.py`
 
@@ -94,22 +94,22 @@
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
-| `convert_single_file()` | 20-506 | Многопоточная конвертация одного видео с честной диагностикой ffmpeg. | `build_output_path`, `command_to_text`, `diagnose_ffmpeg_failure`, `duration_mismatch`, `ffmpeg_base_command`, `get_audio_info`, `mark_problem_recovered`, `mark_problem_unresolved`, `path_facts`, `run_process`, `write_problem` | — |
+| `convert_single_file()` | 20-546 | Многопоточная конвертация одного видео с честной диагностикой ffmpeg. | `build_output_path`, `command_to_text`, `diagnose_ffmpeg_failure`, `duration_mismatch`, `ffmpeg_base_command`, `get_audio_info`, `mark_problem_recovered`, `mark_problem_unresolved`, `path_facts`, `run_process`, `write_problem` | — |
 
 ### `videovaudio/audio/folder_workflow.py`
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
-| `process_single_folder()` | 63-988 | Обработка одной папки. Успех возвращается только если все этапы реально выполнены. | `audio_profile_key`, `audio_profile_matches_target`, `build_audio_split_output_path`, `command_to_text`, `duration_mismatch`, `escape_concat_path`, `expected_audio_profile`, `ffmpeg_base_command`, `format_duration`, `get_audio_info`, `log_message`, `mark_problem_recovered`, `mark_problem_unresolved`, `normalize_folder_path`, `normalize_returncode`, `now_iso`, `path_facts`, `run_process`, `save_concat_input_manifest`, `scan_media_files`, `set_status`, `split_file`, `trim_text`, `ui_after`, `update_active_state`, `update_progress`, `write_problem` | `process_queue` |
+| `process_single_folder()` | 100-1097 | Обработка одной папки. Успех возвращается только если все этапы реально выполнены. | `audio_profile_key`, `audio_profile_matches_target`, `build_audio_split_output_path`, `command_to_text`, `duration_mismatch`, `expected_audio_profile`, `ffmpeg_base_command`, `format_duration`, `get_audio_info`, `log_message`, `mark_problem_recovered`, `mark_problem_unresolved`, `normalize_folder_path`, `normalize_returncode`, `now_iso`, `path_facts`, `run_process`, `save_concat_input_manifest`, `scan_media_files`, `set_status`, `split_file`, `trim_text`, `ui_after`, `update_active_state`, `update_progress`, `write_problem` | `process_queue` |
 
 ### `videovaudio/audio/probe.py`
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
 | `extract_ffprobe_json()` | 16-31 | Извлекает JSON ffprobe из process-log с добавленным служебным заголовком. | — | `get_audio_info`, `get_video_info` |
-| `get_audio_info()` | 33-139 | Возвращает длительность и фактический аудиопрофиль через один вызов ffprobe. | `command_to_text`, `extract_ffprobe_json`, `run_process`, `trim_text`, `write_problem` | `convert_single_file`, `get_duration`, `process_single_folder` |
-| `get_duration()` | 141-143 | Возвращает длительность файла через ffprobe и логирует реальные причины ошибок. | `get_audio_info` | `_split_file_into_stage` |
-| `format_duration()` | 145-148 |  | — | `_split_file_into_stage`, `process_single_folder`, `process_video_folder` |
+| `get_audio_info()` | 33-146 | Возвращает длительность и фактический аудиопрофиль через один вызов ffprobe. | `command_to_text`, `extract_ffprobe_json`, `run_process`, `trim_text`, `write_problem` | `convert_single_file`, `get_duration`, `process_single_folder` |
+| `get_duration()` | 148-150 | Возвращает длительность файла через ffprobe и логирует реальные причины ошибок. | `get_audio_info` | `_split_file_into_stage` |
+| `format_duration()` | 152-155 |  | — | `_split_file_into_stage`, `process_single_folder`, `process_video_folder` |
 
 ### `videovaudio/audio/split.py`
 
@@ -154,7 +154,7 @@
 | `safe_output_stem()` | 102-109 | Безопасное имя MP3 без слишком длинных путей Windows. | — | `build_audio_split_output_path`, `build_output_path` |
 | `normalize_folder_key()` | 111-113 | Ключ для сравнения путей очереди без дублей вида C:\A и c:\a\. | — | `_add_folder_to_queue`, `_remove_duplicates`, `process_queue`, `process_video_queue` |
 | `normalize_folder_path()` | 115-117 | Возвращает единый абсолютный Windows-путь для очереди и логов. | — | `_add_folder_to_queue`, `process_single_folder`, `process_video_folder`, `scan_media_files` |
-| `escape_concat_path()` | 119-122 | Экранирует путь для ffmpeg concat demuxer. | — | `concat_video_files_copy`, `process_single_folder` |
+| `escape_concat_path()` | 119-122 | Экранирует путь для ffmpeg concat demuxer. | — | `concat_video_files_copy` |
 
 ### `videovaudio/diagnostics/codex_report.py`
 
@@ -176,21 +176,21 @@
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
-| `problem_guidance()` | 23-81 | Единые пояснения, чтобы Codex видел влияние и следующий шаг. | — | `write_problem` |
-| `sanitize_problem_value()` | 83-128 | Не даёт одной ошибке раздуть JSONL до мегабайт. | `diagnostic_excerpt`, `sanitize_problem_value`, `trim_text` | `sanitize_problem_value`, `write_problem` |
-| `error_signature()` | 130-164 | Стабильная сигнатура группирует одинаковые сбои без привязки к путям. | — | `write_problem` |
-| `default_resolution_status()` | 166-178 | Отделяет реальные дефекты программы от ожидаемых пропусков и повторов. | — | `write_problem` |
-| `write_problem()` | 180-396 | Записывает структурированное событие, дедуплицирует повторы и возвращает event_id. | `command_to_text`, `default_resolution_status`, `error_signature`, `normalize_returncode`, `now_iso`, `problem_guidance`, `record_diagnostic_failure`, `resource_snapshot`, `sanitize_problem_value`, `trim_text`, `utc_now_iso` | `__init__`, `_split_file_into_stage`, `convert_single_file`, `create_video_group_output`, `get_audio_info`, `get_video_info`, `install_exception_hooks`, `mark_problem_recovered`, `mark_problem_unresolved`, `normalize_video_file`, `process_queue`, `process_single_folder`, `process_video_folder`, `process_video_queue`, `run_process`, `save_run_summary`, `scan_media_files`, `setup_logging`, `split_file`, `split_long_video_to_outputs`, `start`, `start_video_merge` |
-| `mark_problem_recovered()` | 398-412 | Связывает исходную проблему с успешным результатом повторной попытки. | `write_problem` | `_split_file_into_stage`, `convert_single_file`, `create_video_group_output`, `process_single_folder` |
-| `mark_problem_unresolved()` | 414-428 | Фиксирует неуспешное восстановление с привязкой к исходному событию. | `write_problem` | `_split_file_into_stage`, `convert_single_file`, `create_video_group_output`, `process_single_folder` |
+| `problem_guidance()` | 23-91 | Единые пояснения, чтобы Codex видел влияние и следующий шаг. | — | `write_problem` |
+| `sanitize_problem_value()` | 93-138 | Не даёт одной ошибке раздуть JSONL до мегабайт. | `diagnostic_excerpt`, `sanitize_problem_value`, `trim_text` | `sanitize_problem_value`, `write_problem` |
+| `error_signature()` | 140-174 | Стабильная сигнатура группирует одинаковые сбои без привязки к путям. | — | `write_problem` |
+| `default_resolution_status()` | 176-187 | Отделяет реальные дефекты программы от ожидаемых пропусков и повторов. | — | `write_problem` |
+| `write_problem()` | 189-405 | Записывает структурированное событие, дедуплицирует повторы и возвращает event_id. | `command_to_text`, `default_resolution_status`, `error_signature`, `normalize_returncode`, `now_iso`, `problem_guidance`, `record_diagnostic_failure`, `resource_snapshot`, `sanitize_problem_value`, `trim_text`, `utc_now_iso` | `__init__`, `_split_file_into_stage`, `convert_single_file`, `create_video_group_output`, `get_audio_info`, `get_video_info`, `install_exception_hooks`, `mark_problem_recovered`, `mark_problem_unresolved`, `normalize_video_file`, `process_queue`, `process_single_folder`, `process_video_folder`, `process_video_queue`, `run_process`, `save_run_summary`, `scan_media_files`, `setup_logging`, `split_file`, `split_long_video_to_outputs`, `start`, `start_video_merge` |
+| `mark_problem_recovered()` | 407-421 | Связывает исходную проблему с успешным результатом повторной попытки. | `write_problem` | `_split_file_into_stage`, `convert_single_file`, `create_video_group_output`, `process_single_folder` |
+| `mark_problem_unresolved()` | 423-437 | Фиксирует неуспешное восстановление с привязкой к исходному событию. | `write_problem` | `_split_file_into_stage`, `convert_single_file`, `create_video_group_output`, `process_single_folder` |
 
 ### `videovaudio/diagnostics/health.py`
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
 | `read_recent_health_records()` | 16-35 | Читает небольшой хвост истории качества без загрузки лишних данных. | — | `append_health_record`, `build_codex_report` |
-| `build_health_record()` | 37-148 | Одна компактная строка на запуск для поиска регрессий. | `diagnostic_status_counts`, `get_log_storage_stats`, `now_iso` | `save_run_summary` |
-| `append_health_record()` | 150-172 | Хранит до 120 дней компактной истории качества. | `atomic_write_text`, `read_recent_health_records` | `save_run_summary` |
+| `build_health_record()` | 37-154 | Одна компактная строка на запуск для поиска регрессий. | `diagnostic_status_counts`, `get_log_storage_stats`, `now_iso` | `save_run_summary` |
+| `append_health_record()` | 156-178 | Хранит до 120 дней компактной истории качества. | `atomic_write_text`, `read_recent_health_records` | `save_run_summary` |
 
 ### `videovaudio/diagnostics/integrity.py`
 
@@ -225,11 +225,11 @@
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
-| `system_resource_sample()` | 23-108 | Снимает память, CPU и свободное место без внешних зависимостей. | — | `resource_snapshot`, `sample_run_resources` |
-| `resource_snapshot()` | 110-118 | Компактные ресурсы системы в момент проблемы. | `system_resource_sample` | `write_problem` |
-| `reset_run_resource_metrics()` | 120-137 | Начинает компактное агрегирование ресурсов для текущей очереди. | `sample_run_resources` | `process_queue`, `process_video_queue` |
-| `sample_run_resources()` | 139-219 | Обновляет агрегаты; отдельные heartbeat-снимки в лог не добавляет. | `system_resource_sample` | `heartbeat_loop`, `reset_run_resource_metrics`, `run_resource_metrics_summary` |
-| `run_resource_metrics_summary()` | 221-269 | Возвращает только итоговые агрегаты, сохраняя лог маленьким. | `sample_run_resources` | `process_queue`, `process_video_queue` |
+| `system_resource_sample()` | 34-119 | Снимает память, CPU и свободное место без внешних зависимостей. | — | `resource_snapshot`, `sample_run_resources` |
+| `resource_snapshot()` | 121-129 | Компактные ресурсы системы в момент проблемы. | `system_resource_sample` | `write_problem` |
+| `reset_run_resource_metrics()` | 131-148 | Начинает компактное агрегирование ресурсов для текущей очереди. | `sample_run_resources` | `process_queue`, `process_video_queue` |
+| `sample_run_resources()` | 150-230 | Обновляет агрегаты; отдельные heartbeat-снимки в лог не добавляет. | `system_resource_sample` | `heartbeat_loop`, `reset_run_resource_metrics`, `run_resource_metrics_summary` |
+| `run_resource_metrics_summary()` | 232-280 | Возвращает только итоговые агрегаты, сохраняя лог маленьким. | `sample_run_resources` | `process_queue`, `process_video_queue` |
 
 ### `videovaudio/diagnostics/run_reports.py`
 
@@ -266,14 +266,14 @@
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
-| `compact_process_log()` | 16-47 | Ограничивает сохранённый ошибочный вывод процесса без потери начала и хвоста. | — | `run_process` |
-| `remove_success_process_log()` | 49-60 | Успешный служебный вывод не хранится: полезные метрики уже есть в итоговом JSON. | — | `run_process` |
-| `make_process_log_path()` | 62-70 | Создаёт отдельный файл под полный вывод конкретного процесса. | `safe_log_fragment` | `run_process` |
-| `completed_process()` | 72-77 | CompletedProcess с метаданными, нужными для диагностики Codex. | — | `run_process` |
-| `terminate_process()` | 79-104 | Мгновенно останавливает ffmpeg/ffprobe процесс и дочерние процессы. | — | `run_process`, `terminate_active_processes` |
-| `terminate_active_processes()` | 106-112 | Останавливает все текущие ffmpeg-процессы при нажатии отмены. | `terminate_process` | `done`, `on_close`, `request_cancel` |
-| `request_cancel()` | 114-121 | Обработчик кнопки отмены. | `log_message`, `set_status`, `terminate_active_processes` | `on_close` |
-| `run_process()` | 123-380 | Запускает процесс без PIPE-зависаний; хранит полный вывод только при сбое. | `command_to_text`, `compact_process_log`, `completed_process`, `ensure_windows_child_error_mode`, `is_libmp3lame_joint_stereo_assertion`, `make_process_log_path`, `normalize_returncode`, `now_iso`, `read_text_tail`, `remove_success_process_log`, `terminate_process`, `update_active_state`, `write_problem` | `_split_file_into_stage`, `concat_video_files_copy`, `convert_single_file`, `get_audio_info`, `get_video_info`, `normalize_video_file`, `process_single_folder`, `split_long_video_to_outputs` |
+| `compact_process_log()` | 18-49 | Ограничивает сохранённый ошибочный вывод процесса без потери начала и хвоста. | — | `run_process` |
+| `remove_success_process_log()` | 51-62 | Успешный служебный вывод не хранится: полезные метрики уже есть в итоговом JSON. | — | `run_process` |
+| `make_process_log_path()` | 64-72 | Создаёт отдельный файл под полный вывод конкретного процесса. | `safe_log_fragment` | `run_process` |
+| `completed_process()` | 74-79 | CompletedProcess с метаданными, нужными для диагностики Codex. | — | `run_process` |
+| `terminate_process()` | 81-106 | Мгновенно останавливает ffmpeg/ffprobe процесс и дочерние процессы. | — | `run_process`, `terminate_active_processes` |
+| `terminate_active_processes()` | 108-114 | Останавливает все текущие ffmpeg-процессы при нажатии отмены. | `terminate_process` | `done`, `on_close`, `request_cancel` |
+| `request_cancel()` | 116-123 | Обработчик кнопки отмены. | `log_message`, `set_status`, `terminate_active_processes` | `on_close` |
+| `run_process()` | 125-389 | Запускает процесс без PIPE-зависаний; хранит полный вывод только при сбое. | `command_to_text`, `compact_process_log`, `completed_process`, `ensure_windows_child_error_mode`, `is_libmp3lame_joint_stereo_assertion`, `make_process_log_path`, `normalize_returncode`, `now_iso`, `read_text_tail`, `remove_success_process_log`, `terminate_process`, `update_active_state`, `write_problem` | `_split_file_into_stage`, `concat_video_files_copy`, `convert_single_file`, `get_audio_info`, `get_video_info`, `normalize_video_file`, `process_single_folder`, `split_long_video_to_outputs` |
 
 ### `videovaudio/queues.py`
 
@@ -305,8 +305,8 @@
 
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
-| `process_queue()` | 18-325 | Обработка всей очереди папок по снимку очереди на момент старта. | `begin_run_diagnostics`, `finish_active_run`, `log_message`, `normalize_folder_key`, `now_iso`, `process_single_folder`, `reset_run_resource_metrics`, `run_resource_metrics_summary`, `save_run_summary`, `start_heartbeat`, `ui_after`, `update_active_state`, `update_current_session`, `write_problem` | — |
-| `start()` | 327-366 |  | `log_message`, `set_queue_controls_state`, `set_status`, `set_video_settings_state`, `write_problem` | — |
+| `process_queue()` | 18-326 | Обработка всей очереди папок по снимку очереди на момент старта. | `begin_run_diagnostics`, `finish_active_run`, `log_message`, `normalize_folder_key`, `now_iso`, `process_single_folder`, `reset_run_resource_metrics`, `run_resource_metrics_summary`, `save_run_summary`, `start_heartbeat`, `ui_after`, `update_active_state`, `update_current_session`, `write_problem` | — |
+| `start()` | 328-367 |  | `log_message`, `set_queue_controls_state`, `set_status`, `set_video_settings_state`, `write_problem` | — |
 
 ### `videovaudio/run/lifecycle.py`
 
@@ -363,9 +363,9 @@
 | Метод | Строки | Что делает | Вызывает `self.*` | Вызывается из |
 |---|---:|---|---|---|
 | `get_tool_version()` | 26-44 | Читает только первую строку версии без создания отдельного process-log. | — | `get_runtime_context` |
-| `get_source_identity()` | 46-118 | Хэширует весь модульный source tree, чтобы build_id менялся вместе с кодом. | `sha256_file` | `get_runtime_context` |
-| `get_runtime_context()` | 120-167 |  | `get_source_identity`, `get_tool_version` | `setup_logging` |
-| `get_log_storage_stats()` | 169-220 |  | — | `build_health_record`, `save_run_summary` |
+| `get_source_identity()` | 46-125 | Хэширует весь модульный source tree, чтобы build_id менялся вместе с кодом. | `sha256_file` | `get_runtime_context` |
+| `get_runtime_context()` | 127-174 |  | `get_source_identity`, `get_tool_version` | `setup_logging` |
+| `get_log_storage_stats()` | 176-227 |  | — | `build_health_record`, `save_run_summary` |
 
 ### `videovaudio/ui.py`
 

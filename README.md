@@ -2,7 +2,7 @@
 
 **Настольный конвертер видео и аудио для Windows.** Программа помогает превратить папку с видеолекциями или курсом в MP3 — отдельно для каждого видео и в виде последовательных частей длительностью до 10 часов. Есть второй режим: объединение видеозаписей в MP4-части до 10 часов.
 
-[**Скачать EXE для Windows (v3.3.5)**](https://github.com/zeter1/ZeTer-Media-Converter/releases/download/v3.3.5/ZeTer-Media-Converter.exe) · [Все релизы](https://github.com/zeter1/ZeTer-Media-Converter/releases) · [История изменений](CHANGELOG.md) · [Как устроен проект](docs/ARCHITECTURE.md)
+[**Скачать EXE для Windows (v3.3.6)**](https://github.com/zeter1/ZeTer-Media-Converter/releases/download/v3.3.6/ZeTer-Media-Converter.exe) · [Все релизы](https://github.com/zeter1/ZeTer-Media-Converter/releases) · [История изменений](CHANGELOG.md) · [Как устроен проект](docs/ARCHITECTURE.md)
 
 > **Для обычного использования Python устанавливать не нужно.** В опубликованный EXE уже включены Python, Tkinter, FFmpeg и FFprobe.
 
@@ -21,14 +21,14 @@
 
 ## Скачать и запустить на Windows
 
-**Платформа:** Windows 10/11, x64. Актуальный опубликованный релиз — **3.3.5**.
+**Платформа:** Windows 10/11, x64. Актуальный опубликованный релиз — **3.3.6**.
 
-1. Перейдите на страницу [**Release v3.3.5**](https://github.com/zeter1/ZeTer-Media-Converter/releases/tag/v3.3.5) и скачайте файл **`ZeTer-Media-Converter.exe`** из раздела **Assets** (или используйте прямую ссылку выше).
+1. Перейдите на страницу [**Release v3.3.6**](https://github.com/zeter1/ZeTer-Media-Converter/releases/tag/v3.3.6) и скачайте файл **`ZeTer-Media-Converter.exe`** из раздела **Assets** (или используйте прямую ссылку выше).
 2. Поместите EXE в обычную папку с правом записи, например `Документы\ZeTer Media Converter`: рядом с программой создаётся папка **`Логи проблем`**.
 3. Запустите EXE двойным щелчком. Установка, регистрация, Python и отдельная настройка FFmpeg не требуются.
 4. Выберите вкладку нужного режима, добавьте папку с видео и запустите обработку.
 
-**Важно о безопасности:** релизный EXE **не подписан цифровой подписью Authenticode**, поэтому Windows SmartScreen может показать предупреждение. Загружайте файл только со страницы релиза проекта. При сомнениях проверьте [SHA-256](https://github.com/zeter1/ZeTer-Media-Converter/releases/download/v3.3.5/ZeTer-Media-Converter.exe.sha256) и не запускайте файл, происхождение которого не подтверждено.
+**Важно о безопасности:** релизный EXE **не подписан цифровой подписью Authenticode**, поэтому Windows SmartScreen может показать предупреждение. Загружайте файл только со страницы релиза проекта. При сомнениях проверьте [SHA-256](https://github.com/zeter1/ZeTer-Media-Converter/releases/download/v3.3.6/ZeTer-Media-Converter.exe.sha256) и не запускайте файл, происхождение которого не подтверждено.
 
 ## Как пользоваться
 
@@ -134,14 +134,14 @@ python -B tools/test_audio_regressions.py  # требуется FFmpeg/FFprobe �
 - [**Проверка исходников**](.github/workflows/validate.yml) — Windows runner, импорт/архитектура и регрессионные тесты без GUI.
 - [**Сборка Windows EXE**](.github/workflows/build-windows.yml) — контролируемый релизный pipeline с PyInstaller, фиксированным FFmpeg, SHA-256, проверкой собранного EXE и публикацией GitHub Release. **Обычные изменения README не запускают новый релиз.**
 
-См. [инструкции по проверке](docs/VERIFICATION.md), [порядок сборки](docs/BUILD_WINDOWS.md), [CHANGELOG](CHANGELOG.md), [последнюю успешную сборку v3.3.5](https://github.com/zeter1/ZeTer-Media-Converter/actions/runs/38154927135).
+См. [инструкции по проверке](docs/VERIFICATION.md), [порядок сборки](docs/BUILD_WINDOWS.md), [CHANGELOG](CHANGELOG.md), [Release v3.3.6](https://github.com/zeter1/ZeTer-Media-Converter/releases/tag/v3.3.6).
 
 ### Текущие ограничения
 
 - Автоматически пройдены проверки исходников, аудиорегрессии и headless smoke-test упакованного EXE. **Полный пользовательский сценарий в настоящем GUI Windows, многочасовые курсы, особенности конкретных кодеков/оборудования — NOT VERIFIED**.
 - Исполняемый файл для Windows x64 не подписан Authenticode; возможны предупреждения SmartScreen.
 - Готовый файл в режиме PyInstaller `--onefile` при запуске распаковывает компоненты во временный каталог. Для диагностики программа должна иметь возможность создавать `Логи проблем` рядом с EXE.
-- Сборка включает сторонние компоненты и их лицензионные материалы: [THIRD_PARTY_NOTICES.txt](packaging/THIRD_PARTY_NOTICES.txt). Для опубликованной версии они также доступны в [Assets релиза](https://github.com/zeter1/ZeTer-Media-Converter/releases/tag/v3.3.5).
+- Сборка включает сторонние компоненты и их лицензионные материалы: [THIRD_PARTY_NOTICES.txt](packaging/THIRD_PARTY_NOTICES.txt). Для опубликованной версии они также доступны в [Assets релиза](https://github.com/zeter1/ZeTer-Media-Converter/releases/tag/v3.3.6).
 
 ---
 
@@ -161,3 +161,12 @@ python -B tools/test_audio_regressions.py  # требуется FFmpeg/FFprobe �
 - [https://ok.ru/zeter1](https://ok.ru/zeter1)
 - [https://t.me/zeterchat](https://t.me/zeterchat) - Telegram-группа для общения
 - [https://dkoles.com/](https://dkoles.com/) - сайт.
+
+## Надёжность версии 3.3.6
+
+- FFprobe возвращает отдельный машинно-читаемый stdout; служебный текст не вмешивается в JSON.
+- При расхождении длительности отдельного MP3 выполняется один повтор с сохранением временной шкалы выбранной звуковой дорожки. Разрывы исходной временной шкалы могут заполняться тишиной; отсутствующий звук не восстанавливается искусственно. Невалидный результат не публикуется.
+- Число одновременно выполняемых аудиоконвертаций автоматически уменьшается при недостатке доступной ОЗУ (резерв 512 МиБ плюс ориентир 512 МиБ на задачу), не превышая выбранного максимума. Уже запущенные задачи не прерываются.
+- Для склейки MP3 с известной задержкой кодера оценивается накопление padding. При прогнозе выше прежнего допуска плюс 1 секунда запускается точное перекодирование сразу. При неудаче используется прежний путь; финальные проверки обязательны.
+- Беззвучное видео — штатный пропуск. Невосстановленный проблемный файл — ошибка: папка остаётся в очереди, даже если остальные файлы сохранены.
+- Диагностический build_id включает SHA-256 фактически загруженного дерева исходников; место хранения существующих логов не меняется.

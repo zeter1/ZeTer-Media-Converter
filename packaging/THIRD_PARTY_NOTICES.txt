@@ -1,4 +1,4 @@
-ZeTer Media Converter 3.3.5 — Third-party notices
+ZeTer Media Converter 3.3.6 — Third-party notices
 =================================================
 FFmpeg and FFprobe 9.0.2 (Windows x64, essentials_build), distributed
 by Gyan Doshi at https://www.gyan.dev/ffmpeg/builds/

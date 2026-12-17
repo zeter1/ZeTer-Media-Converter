@@ -38,6 +38,16 @@ class ProblemEventsMixin:
                 "likely_cause": "Файл повреждён, недоступен или не поддерживается FFmpeg.",
                 "codex_action": "Использовать diagnosis и diagnostic_excerpt для точной классификации.",
             },
+            "audio_duration_mismatch_retry": {
+                "impact": "Первичный MP3 отклонён; выполняется повтор с сохранением временных меток.",
+                "likely_cause": "В исходном аудио могут быть разрывы PTS; точная причина требует проверки файла.",
+                "codex_action": "Проверить длительность повторного MP3, факт recovery и исходные временные метки.",
+            },
+            "concat_preflight_failed_retry_copy": {
+                "impact": "Предварительная склейка не удалась; проверяется обычный путь.",
+                "likely_cause": "FFmpeg не смог выполнить предварительное перекодирование.",
+                "codex_action": "Проверить результат альтернативной склейки и финальную проверку длительности.",
+            },
             "libmp3lame_joint_stereo_assertion_retry": {
                 "impact": "Первый MP3 не публикуется; файл повторно кодируется в совместимом режиме.",
                 "likely_cause": "Внутренний сбой joint-stereo режима libmp3lame на конкретных аудиоданных.",
@@ -167,7 +177,6 @@ class ProblemEventsMixin:
         """Отделяет реальные дефекты программы от ожидаемых пропусков и повторов."""
         if kind in {
             "input_skipped_no_audio",
-            "media_file_skipped",
             "folder_skipped_no_media",
         }:
             return "expected_skip"

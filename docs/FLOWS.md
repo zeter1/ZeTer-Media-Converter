@@ -9,9 +9,9 @@ UI start
        F1 state/UI summary
        F2 scan
        F3 output/temp prep
-       F4 parallel audio/file_conversion.py::convert_single_file
+       F4 RAM-adaptive bounded parallel audio/file_conversion.py::convert_single_file
        F5 metrics/profile/skips
-       F6 concat full MP3
+       F6 predict MP3 padding; copy or validated preflight transcode
        F7 duration validation/repair
        F8 audio/split.py::split_file
        F9 cleanup
@@ -24,7 +24,7 @@ audio/file_conversion.py::convert_single_file
   A1 build command
   A2 run_process
   A3 classify + optional LAME fallback
-  A4 validate/publish separate MP3
+  A4 validate; retry timeline mismatch with timestamp-aware resampling; validate again; publish
   A5 terminal invalid-output path
 ```
 
@@ -58,9 +58,9 @@ UI start_video_merge
 feature builds argv
   -> process_runner.py::run_process
        P1 finalizer definition
-       P2 Popen + live context
+       P2 Popen + live context; isolated FFprobe stdout file
        P3 poll exit/cancel/timeout/fatal LAME assertion
-       P4 footer + diagnostics + CompletedProcess
+       P4 append metadata only after exit; diagnostics + clean CompletedProcess.stdout
 ```
 
 ## Diagnostics

@@ -36,3 +36,12 @@ Thumbs.db
 *.wav
 *.flac
 *.m4a
+
+# Build products
+build/
+dist/
+release/
+*.spec
+*.exe
+ffmpeg-*.zip
+ffmpeg-pinned/

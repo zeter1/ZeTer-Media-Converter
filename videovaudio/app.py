@@ -34,7 +34,7 @@ class VideoToAudioConverter(
     StorageMixin,
 ):
     APP_NAME = "ZeTer Media Converter"
-    APP_VERSION = "3.3.5"
+    APP_VERSION = "3.3.6"
     LOG_SCHEMA_VERSION = 5
     PROBLEM_LOG_RETENTION_DAYS = 120
     MAX_PROCESS_LOG_BYTES = 64 * 1024

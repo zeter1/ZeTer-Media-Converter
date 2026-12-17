@@ -21,7 +21,7 @@ if getattr(sys, "frozen", False):
         import subprocess
         from videovaudio import VideoToAudioConverter
 
-        if VideoToAudioConverter.APP_VERSION != "3.3.5":
+        if VideoToAudioConverter.APP_VERSION != "3.3.6":
             raise SystemExit(21)
         for tool in ("ffmpeg", "ffprobe"):
             executable = shutil.which(tool)

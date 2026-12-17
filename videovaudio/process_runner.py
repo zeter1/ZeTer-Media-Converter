@@ -8,6 +8,8 @@ import os
 import traceback
 import threading
 import subprocess
+import tempfile
+from contextlib import nullcontext
 import time
 from datetime import datetime
 
@@ -135,6 +137,8 @@ class ProcessRunnerMixin:
         started = time.time()
         next_fatal_output_check = started + 0.5
         process_log_file = self.make_process_log_path(operation or cmd[0], file_path)
+        is_probe = os.path.basename(str(cmd[0])).lower() in ("ffprobe", "ffprobe.exe")
+        probe_stdout = ""
 
         # CODEX-PHASE P1: finalize process output, retention and slow-process diagnostics.
         def finish(returncode, message=""):
@@ -206,7 +210,7 @@ class ProcessRunnerMixin:
             return self.completed_process(
                 cmd,
                 returncode,
-                "",
+                probe_stdout,
                 stderr_tail,
                 elapsed,
                 retained_log_file,
@@ -216,7 +220,7 @@ class ProcessRunnerMixin:
             final_returncode = None
             final_message = ""
             # CODEX-PHASE P2: launch child process and register live process context.
-            with open(process_log_file, "wb") as process_log:
+            with open(process_log_file, "wb") as process_log, (tempfile.TemporaryFile() if is_probe else nullcontext()) as probe_output:
                 header = (
                     f"=== PROCESS START ===\n"
                     f"time={datetime.now().isoformat(timespec='seconds')}\n"
@@ -231,8 +235,8 @@ class ProcessRunnerMixin:
                 proc = subprocess.Popen(
                     cmd,
                     stdin=subprocess.DEVNULL,
-                    stdout=process_log,
-                    stderr=subprocess.STDOUT,
+                    stdout=probe_output if is_probe else process_log,
+                    stderr=process_log if is_probe else subprocess.STDOUT,
                     creationflags=c_flags
                 )
 
@@ -252,14 +256,6 @@ class ProcessRunnerMixin:
                     file=file_path,
                     last_started_process_pid=proc.pid,
                 )
-                process_log.write(
-                    (
-                        f"process_pid={proc.pid}\n"
-                        f"thread_name={threading.current_thread().name}\n\n"
-                    ).encode("utf-8", errors="replace")
-                )
-                process_log.flush()
-
                 # CODEX-PHASE P3: poll cancel/fatal-output/timeout/process-exit conditions.
                 while True:
                     if self.cancel_requested:
@@ -319,6 +315,19 @@ class ProcessRunnerMixin:
                         break
 
                     time.sleep(0.2)
+
+                # Child is finished: only now append parent metadata and probe output.
+                process_log.seek(0, os.SEEK_END)
+                if is_probe:
+                    probe_output.seek(0)
+                    probe_stdout = probe_output.read().decode("utf-8", errors="replace")
+                    process_log.write(b"\n=== PROBE STDOUT ===\n")
+                    process_log.write(probe_stdout.encode("utf-8"))
+                process_log.write(
+                    (f"\nprocess_pid={proc.pid}\n"
+                     f"thread_name={threading.current_thread().name}\n").encode("utf-8")
+                )
+                process_log.flush()
 
             process_elapsed = time.time() - started
             try:

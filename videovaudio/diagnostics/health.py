@@ -93,6 +93,12 @@ class DiagnosticsHealthHistoryMixin:
             "input_files": sum(int(folder.get("input_files", 0) or 0) for folder in folders),
             "converted_files": sum(int(folder.get("converted_files", 0) or 0) for folder in folders),
             "skipped_files": sum(int(folder.get("skipped_files", 0) or 0) for folder in folders),
+            "skipped_no_audio_files": sum(int(folder.get("skipped_no_audio_files", 0) or 0) for folder in folders),
+            "skipped_problem_files": sum(int(folder.get("skipped_problem_files", 0) or 0) for folder in folders),
+            "adaptive_worker_limits": [
+                list((folder.get("stage_metrics") or {}).get("adaptive_worker_limits", []))
+                for folder in folders
+            ],
             "skipped_folders": int(
                 summary.get("skipped_folder_count", 0) or 0
             ),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import compileall
 import inspect
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -90,7 +91,13 @@ def main() -> int:
             "source identity mismatch; missing="
             f"{missing_identity} extra={extra_identity}"
         )
-    print(f"PASS source identity: {len(files)} Python source files")
+    if not re.fullmatch(r"[0-9a-f]{64}", identity.get("sha256") or ""):
+        fail("source identity hash is missing")
+    instance.app_dir = str(ROOT / "videovaudio")
+    live_identity = instance.get_source_identity()
+    if live_identity.get("sha256") != identity["sha256"]:
+        fail("source identity differs for actual runtime app_dir")
+    print(f"PASS source identity: {len(files)} Python source files, runtime hash {identity['sha256'][:12]}")
 
     print("VERIFIED: static architecture/import/navigation checks passed")
     return 0

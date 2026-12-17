@@ -35,6 +35,7 @@ class AudioProbeMixin:
         empty_info = {
             "duration_seconds": 0,
             "duration_source": None,
+            "start_time_seconds": None,
             "sample_rate_hz": None,
             "channels": None,
             "channel_layout": None,
@@ -51,7 +52,7 @@ class AudioProbeMixin:
                 "-v", "error",
                 "-select_streams", "a:0",
                 "-show_entries",
-                "stream=codec_name,sample_rate,channels,channel_layout,bit_rate,duration:format=duration,bit_rate",
+                "stream=codec_name,sample_rate,channels,channel_layout,bit_rate,duration,start_time:format=duration,bit_rate",
                 "-of", "json",
                 file,
             ]
@@ -102,6 +103,12 @@ class AudioProbeMixin:
             info = empty_info.copy()
             info["duration_seconds"] = duration if duration > 0 else 0
             info["duration_source"] = duration_source
+            try:
+                start_time = float(stream_info.get("start_time"))
+                if math.isfinite(start_time):
+                    info["start_time_seconds"] = start_time
+            except (TypeError, ValueError):
+                pass
             for output_key, source_key in (
                 ("sample_rate_hz", "sample_rate"),
                 ("channels", "channels"),

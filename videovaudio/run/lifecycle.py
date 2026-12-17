@@ -29,7 +29,7 @@ class RunLifecycleMixin:
         if summary.get("cancelled"):
             self.prog_label.config(text="Отмена")
             self.set_status("Отменено пользователем")
-        elif summary.get("failed_count", 0) > 0:
+        elif summary.get("failed_count", 0) > 0 or summary.get("skipped_problem_count", 0) > 0:
             self.update_progress(100, "Ошибки")
             self.set_status("Завершено с ошибками — смотри Логи проблем")
         else:

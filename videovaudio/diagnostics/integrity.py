@@ -202,7 +202,7 @@ class DiagnosticsIntegrityMixin:
                 expected_status = "crashed"
             elif cancelled:
                 expected_status = "cancelled"
-            elif outcome_counts["failed"]:
+            elif outcome_counts["failed"] or int(summary.get("skipped_problem_count", 0) or 0):
                 expected_status = "completed_with_errors"
             elif (
                 outcome_counts["skipped"]

@@ -59,21 +59,21 @@
       "phase_anchors": []
     },
     "videovaudio/audio/file_conversion.py": {
-      "loc": 506,
+      "loc": 546,
       "summary": "Single-video -> MP3 conversion, fallback and validation.",
       "classes": [
         {
           "name": "AudioFileConversionMixin",
           "line_start": 19,
-          "line_end": 506,
+          "line_end": 546,
           "doc": "",
           "methods": [
             {
               "name": "convert_single_file",
               "class": "AudioFileConversionMixin",
               "line_start": 20,
-              "line_end": 506,
-              "loc": 487,
+              "line_end": 546,
+              "loc": 527,
               "doc": "Многопоточная конвертация одного видео с честной диагностикой ffmpeg.",
               "calls": [
                 "build_output_path",
@@ -101,43 +101,43 @@
           "description": "build the primary/fallback FFmpeg command."
         },
         {
-          "line": 68,
+          "line": 70,
           "label": "CODEX-PHASE A2",
           "description": "run the primary MP3 conversion attempt."
         },
         {
-          "line": 83,
+          "line": 85,
           "label": "CODEX-PHASE A3",
           "description": "classify failure and execute the libmp3lame compatibility fallback when applicable."
         },
         {
-          "line": 249,
+          "line": 251,
           "label": "CODEX-PHASE A4",
           "description": "validate staged audio before publishing the per-video MP3."
         },
         {
-          "line": 470,
+          "line": 510,
           "label": "CODEX-PHASE A5",
           "description": "terminal invalid/missing output handling."
         }
       ]
     },
     "videovaudio/audio/folder_workflow.py": {
-      "loc": 988,
+      "loc": 1097,
       "summary": "End-to-end workflow for one audio-course folder.",
       "classes": [
         {
           "name": "AudioFolderWorkflowMixin",
-          "line_start": 62,
-          "line_end": 988,
+          "line_start": 99,
+          "line_end": 1097,
           "doc": "",
           "methods": [
             {
               "name": "process_single_folder",
               "class": "AudioFolderWorkflowMixin",
-              "line_start": 63,
-              "line_end": 988,
-              "loc": 926,
+              "line_start": 100,
+              "line_end": 1097,
+              "loc": 998,
               "doc": "Обработка одной папки. Успех возвращается только если все этапы реально выполнены.",
               "calls": [
                 "audio_profile_key",
@@ -145,7 +145,6 @@
                 "build_audio_split_output_path",
                 "command_to_text",
                 "duration_mismatch",
-                "escape_concat_path",
                 "expected_audio_profile",
                 "ffmpeg_base_command",
                 "format_duration",
@@ -178,60 +177,60 @@
       ],
       "phase_anchors": [
         {
-          "line": 97,
+          "line": 135,
           "label": "CODEX-PHASE F1",
           "description": "initialize folder state, UI and summary."
         },
         {
-          "line": 139,
+          "line": 177,
           "label": "CODEX-PHASE F2",
           "description": "scan/validate source media before creating outputs."
         },
         {
-          "line": 215,
+          "line": 253,
           "label": "CODEX-PHASE F3",
           "description": "prepare directories and preserve previous outputs."
         },
         {
-          "line": 255,
+          "line": 293,
           "label": "CODEX-PHASE F4",
           "description": "parallel per-video conversion and progress collection."
         },
         {
-          "line": 433,
+          "line": 496,
           "label": "CODEX-PHASE F5",
           "description": "aggregate conversion metrics and validate MP3 profiles/skips."
         },
         {
-          "line": 512,
+          "line": 575,
           "label": "CODEX-PHASE F6",
           "description": "concatenate all valid MP3 files; fallback to transcode if copy fails."
         },
         {
-          "line": 636,
+          "line": 727,
           "label": "CODEX-PHASE F7",
           "description": "verify concat duration and repair timeline mismatch if needed."
         },
         {
-          "line": 884,
+          "line": 981,
           "label": "CODEX-PHASE F8",
           "description": "split validated full audio into <=10-hour final parts."
         },
         {
-          "line": 956,
+          "line": 1060,
           "label": "CODEX-PHASE F9",
           "description": "unconditional temp cleanup and final active-state update."
         }
       ]
     },
     "videovaudio/audio/probe.py": {
-      "loc": 148,
+      "loc": 155,
       "summary": "FFprobe parsing and audio metadata helpers.",
       "classes": [
         {
           "name": "AudioProbeMixin",
           "line_start": 15,
-          "line_end": 148,
+          "line_end": 155,
           "doc": "",
           "methods": [
             {
@@ -252,8 +251,8 @@
               "name": "get_audio_info",
               "class": "AudioProbeMixin",
               "line_start": 33,
-              "line_end": 139,
-              "loc": 107,
+              "line_end": 146,
+              "loc": 114,
               "doc": "Возвращает длительность и фактический аудиопрофиль через один вызов ffprobe.",
               "calls": [
                 "command_to_text",
@@ -272,8 +271,8 @@
             {
               "name": "get_duration",
               "class": "AudioProbeMixin",
-              "line_start": 141,
-              "line_end": 143,
+              "line_start": 148,
+              "line_end": 150,
               "loc": 3,
               "doc": "Возвращает длительность файла через ffprobe и логирует реальные причины ошибок.",
               "calls": [
@@ -287,8 +286,8 @@
             {
               "name": "format_duration",
               "class": "AudioProbeMixin",
-              "line_start": 145,
-              "line_end": 148,
+              "line_start": 152,
+              "line_end": 155,
               "loc": 4,
               "doc": "",
               "calls": [],
@@ -784,8 +783,7 @@
               "doc": "Экранирует путь для ffmpeg concat demuxer.",
               "calls": [],
               "called_by": [
-                "concat_video_files_copy",
-                "process_single_folder"
+                "concat_video_files_copy"
               ],
               "module": "videovaudio/core/paths.py"
             }
@@ -944,21 +942,21 @@
       "phase_anchors": []
     },
     "videovaudio/diagnostics/events.py": {
-      "loc": 428,
+      "loc": 437,
       "summary": "Structured problem events, deduplication and recovery linkage.",
       "classes": [
         {
           "name": "ProblemEventsMixin",
           "line_start": 22,
-          "line_end": 428,
+          "line_end": 437,
           "doc": "",
           "methods": [
             {
               "name": "problem_guidance",
               "class": "ProblemEventsMixin",
               "line_start": 23,
-              "line_end": 81,
-              "loc": 59,
+              "line_end": 91,
+              "loc": 69,
               "doc": "Единые пояснения, чтобы Codex видел влияние и следующий шаг.",
               "calls": [],
               "called_by": [
@@ -969,8 +967,8 @@
             {
               "name": "sanitize_problem_value",
               "class": "ProblemEventsMixin",
-              "line_start": 83,
-              "line_end": 128,
+              "line_start": 93,
+              "line_end": 138,
               "loc": 46,
               "doc": "Не даёт одной ошибке раздуть JSONL до мегабайт.",
               "calls": [
@@ -987,8 +985,8 @@
             {
               "name": "error_signature",
               "class": "ProblemEventsMixin",
-              "line_start": 130,
-              "line_end": 164,
+              "line_start": 140,
+              "line_end": 174,
               "loc": 35,
               "doc": "Стабильная сигнатура группирует одинаковые сбои без привязки к путям.",
               "calls": [],
@@ -1000,9 +998,9 @@
             {
               "name": "default_resolution_status",
               "class": "ProblemEventsMixin",
-              "line_start": 166,
-              "line_end": 178,
-              "loc": 13,
+              "line_start": 176,
+              "line_end": 187,
+              "loc": 12,
               "doc": "Отделяет реальные дефекты программы от ожидаемых пропусков и повторов.",
               "calls": [],
               "called_by": [
@@ -1013,8 +1011,8 @@
             {
               "name": "write_problem",
               "class": "ProblemEventsMixin",
-              "line_start": 180,
-              "line_end": 396,
+              "line_start": 189,
+              "line_end": 405,
               "loc": 217,
               "doc": "Записывает структурированное событие, дедуплицирует повторы и возвращает event_id.",
               "calls": [
@@ -1059,8 +1057,8 @@
             {
               "name": "mark_problem_recovered",
               "class": "ProblemEventsMixin",
-              "line_start": 398,
-              "line_end": 412,
+              "line_start": 407,
+              "line_end": 421,
               "loc": 15,
               "doc": "Связывает исходную проблему с успешным результатом повторной попытки.",
               "calls": [
@@ -1077,8 +1075,8 @@
             {
               "name": "mark_problem_unresolved",
               "class": "ProblemEventsMixin",
-              "line_start": 414,
-              "line_end": 428,
+              "line_start": 423,
+              "line_end": 437,
               "loc": 15,
               "doc": "Фиксирует неуспешное восстановление с привязкой к исходному событию.",
               "calls": [
@@ -1098,13 +1096,13 @@
       "phase_anchors": []
     },
     "videovaudio/diagnostics/health.py": {
-      "loc": 172,
+      "loc": 178,
       "summary": "Compact cross-run health history and regression baseline.",
       "classes": [
         {
           "name": "DiagnosticsHealthHistoryMixin",
           "line_start": 15,
-          "line_end": 172,
+          "line_end": 178,
           "doc": "",
           "methods": [
             {
@@ -1125,8 +1123,8 @@
               "name": "build_health_record",
               "class": "DiagnosticsHealthHistoryMixin",
               "line_start": 37,
-              "line_end": 148,
-              "loc": 112,
+              "line_end": 154,
+              "loc": 118,
               "doc": "Одна компактная строка на запуск для поиска регрессий.",
               "calls": [
                 "diagnostic_status_counts",
@@ -1141,8 +1139,8 @@
             {
               "name": "append_health_record",
               "class": "DiagnosticsHealthHistoryMixin",
-              "line_start": 150,
-              "line_end": 172,
+              "line_start": 156,
+              "line_end": 178,
               "loc": 23,
               "doc": "Хранит до 120 дней компактной истории качества.",
               "calls": [
@@ -1449,20 +1447,20 @@
       "phase_anchors": []
     },
     "videovaudio/diagnostics/resources.py": {
-      "loc": 269,
+      "loc": 280,
       "summary": "Resource sampling and aggregated run metrics.",
       "classes": [
         {
           "name": "DiagnosticsResourcesMixin",
-          "line_start": 22,
-          "line_end": 269,
+          "line_start": 33,
+          "line_end": 280,
           "doc": "",
           "methods": [
             {
               "name": "system_resource_sample",
               "class": "DiagnosticsResourcesMixin",
-              "line_start": 23,
-              "line_end": 108,
+              "line_start": 34,
+              "line_end": 119,
               "loc": 86,
               "doc": "Снимает память, CPU и свободное место без внешних зависимостей.",
               "calls": [],
@@ -1475,8 +1473,8 @@
             {
               "name": "resource_snapshot",
               "class": "DiagnosticsResourcesMixin",
-              "line_start": 110,
-              "line_end": 118,
+              "line_start": 121,
+              "line_end": 129,
               "loc": 9,
               "doc": "Компактные ресурсы системы в момент проблемы.",
               "calls": [
@@ -1490,8 +1488,8 @@
             {
               "name": "reset_run_resource_metrics",
               "class": "DiagnosticsResourcesMixin",
-              "line_start": 120,
-              "line_end": 137,
+              "line_start": 131,
+              "line_end": 148,
               "loc": 18,
               "doc": "Начинает компактное агрегирование ресурсов для текущей очереди.",
               "calls": [
@@ -1506,8 +1504,8 @@
             {
               "name": "sample_run_resources",
               "class": "DiagnosticsResourcesMixin",
-              "line_start": 139,
-              "line_end": 219,
+              "line_start": 150,
+              "line_end": 230,
               "loc": 81,
               "doc": "Обновляет агрегаты; отдельные heartbeat-снимки в лог не добавляет.",
               "calls": [
@@ -1523,8 +1521,8 @@
             {
               "name": "run_resource_metrics_summary",
               "class": "DiagnosticsResourcesMixin",
-              "line_start": 221,
-              "line_end": 269,
+              "line_start": 232,
+              "line_end": 280,
               "loc": 49,
               "doc": "Возвращает только итоговые агрегаты, сохраняя лог маленьким.",
               "calls": [
@@ -1849,20 +1847,20 @@
       "phase_anchors": []
     },
     "videovaudio/process_runner.py": {
-      "loc": 380,
+      "loc": 389,
       "summary": "Subprocess lifecycle, cancellation, timeout and process log retention.",
       "classes": [
         {
           "name": "ProcessRunnerMixin",
-          "line_start": 15,
-          "line_end": 380,
+          "line_start": 17,
+          "line_end": 389,
           "doc": "",
           "methods": [
             {
               "name": "compact_process_log",
               "class": "ProcessRunnerMixin",
-              "line_start": 16,
-              "line_end": 47,
+              "line_start": 18,
+              "line_end": 49,
               "loc": 32,
               "doc": "Ограничивает сохранённый ошибочный вывод процесса без потери начала и хвоста.",
               "calls": [],
@@ -1874,8 +1872,8 @@
             {
               "name": "remove_success_process_log",
               "class": "ProcessRunnerMixin",
-              "line_start": 49,
-              "line_end": 60,
+              "line_start": 51,
+              "line_end": 62,
               "loc": 12,
               "doc": "Успешный служебный вывод не хранится: полезные метрики уже есть в итоговом JSON.",
               "calls": [],
@@ -1887,8 +1885,8 @@
             {
               "name": "make_process_log_path",
               "class": "ProcessRunnerMixin",
-              "line_start": 62,
-              "line_end": 70,
+              "line_start": 64,
+              "line_end": 72,
               "loc": 9,
               "doc": "Создаёт отдельный файл под полный вывод конкретного процесса.",
               "calls": [
@@ -1902,8 +1900,8 @@
             {
               "name": "completed_process",
               "class": "ProcessRunnerMixin",
-              "line_start": 72,
-              "line_end": 77,
+              "line_start": 74,
+              "line_end": 79,
               "loc": 6,
               "doc": "CompletedProcess с метаданными, нужными для диагностики Codex.",
               "calls": [],
@@ -1915,8 +1913,8 @@
             {
               "name": "terminate_process",
               "class": "ProcessRunnerMixin",
-              "line_start": 79,
-              "line_end": 104,
+              "line_start": 81,
+              "line_end": 106,
               "loc": 26,
               "doc": "Мгновенно останавливает ffmpeg/ffprobe процесс и дочерние процессы.",
               "calls": [],
@@ -1929,8 +1927,8 @@
             {
               "name": "terminate_active_processes",
               "class": "ProcessRunnerMixin",
-              "line_start": 106,
-              "line_end": 112,
+              "line_start": 108,
+              "line_end": 114,
               "loc": 7,
               "doc": "Останавливает все текущие ffmpeg-процессы при нажатии отмены.",
               "calls": [
@@ -1946,8 +1944,8 @@
             {
               "name": "request_cancel",
               "class": "ProcessRunnerMixin",
-              "line_start": 114,
-              "line_end": 121,
+              "line_start": 116,
+              "line_end": 123,
               "loc": 8,
               "doc": "Обработчик кнопки отмены.",
               "calls": [
@@ -1963,9 +1961,9 @@
             {
               "name": "run_process",
               "class": "ProcessRunnerMixin",
-              "line_start": 123,
-              "line_end": 380,
-              "loc": 258,
+              "line_start": 125,
+              "line_end": 389,
+              "loc": 265,
               "doc": "Запускает процесс без PIPE-зависаний; хранит полный вывод только при сбое.",
               "calls": [
                 "command_to_text",
@@ -1999,22 +1997,22 @@
       ],
       "phase_anchors": [
         {
-          "line": 139,
+          "line": 143,
           "label": "CODEX-PHASE P1",
           "description": "finalize process output, retention and slow-process diagnostics."
         },
         {
-          "line": 218,
+          "line": 222,
           "label": "CODEX-PHASE P2",
           "description": "launch child process and register live process context."
         },
         {
-          "line": 263,
+          "line": 259,
           "label": "CODEX-PHASE P3",
           "description": "poll cancel/fatal-output/timeout/process-exit conditions."
         },
         {
-          "line": 340,
+          "line": 349,
           "label": "CODEX-PHASE P4",
           "description": "persist footer, classify timeout and return CompletedProcess metadata."
         }
@@ -2374,21 +2372,21 @@
       "phase_anchors": []
     },
     "videovaudio/run/audio.py": {
-      "loc": 366,
+      "loc": 367,
       "summary": "Audio queue run orchestration and start action.",
       "classes": [
         {
           "name": "AudioRunMixin",
           "line_start": 17,
-          "line_end": 366,
+          "line_end": 367,
           "doc": "",
           "methods": [
             {
               "name": "process_queue",
               "class": "AudioRunMixin",
               "line_start": 18,
-              "line_end": 325,
-              "loc": 308,
+              "line_end": 326,
+              "loc": 309,
               "doc": "Обработка всей очереди папок по снимку очереди на момент старта.",
               "calls": [
                 "begin_run_diagnostics",
@@ -2412,8 +2410,8 @@
             {
               "name": "start",
               "class": "AudioRunMixin",
-              "line_start": 327,
-              "line_end": 366,
+              "line_start": 328,
+              "line_end": 367,
               "loc": 40,
               "doc": "",
               "calls": [
@@ -2868,13 +2866,13 @@
       "phase_anchors": []
     },
     "videovaudio/storage/runtime.py": {
-      "loc": 220,
+      "loc": 227,
       "summary": "Runtime/build identity, tool versions and log storage metrics.",
       "classes": [
         {
           "name": "RuntimeContextMixin",
           "line_start": 25,
-          "line_end": 220,
+          "line_end": 227,
           "doc": "",
           "methods": [
             {
@@ -2894,8 +2892,8 @@
               "name": "get_source_identity",
               "class": "RuntimeContextMixin",
               "line_start": 46,
-              "line_end": 118,
-              "loc": 73,
+              "line_end": 125,
+              "loc": 80,
               "doc": "Хэширует весь модульный source tree, чтобы build_id менялся вместе с кодом.",
               "calls": [
                 "sha256_file"
@@ -2908,8 +2906,8 @@
             {
               "name": "get_runtime_context",
               "class": "RuntimeContextMixin",
-              "line_start": 120,
-              "line_end": 167,
+              "line_start": 127,
+              "line_end": 174,
               "loc": 48,
               "doc": "",
               "calls": [
@@ -2924,8 +2922,8 @@
             {
               "name": "get_log_storage_stats",
               "class": "RuntimeContextMixin",
-              "line_start": 169,
-              "line_end": 220,
+              "line_start": 176,
+              "line_end": 227,
               "loc": 52,
               "doc": "",
               "calls": [],
@@ -3420,8 +3418,8 @@
     "convert_single_file": {
       "class": "AudioFileConversionMixin",
       "line_start": 20,
-      "line_end": 506,
-      "loc": 487,
+      "line_end": 546,
+      "loc": 527,
       "doc": "Многопоточная конвертация одного видео с честной диагностикой ffmpeg.",
       "calls": [
         "build_output_path",
@@ -3441,9 +3439,9 @@
     },
     "process_single_folder": {
       "class": "AudioFolderWorkflowMixin",
-      "line_start": 63,
-      "line_end": 988,
-      "loc": 926,
+      "line_start": 100,
+      "line_end": 1097,
+      "loc": 998,
       "doc": "Обработка одной папки. Успех возвращается только если все этапы реально выполнены.",
       "calls": [
         "audio_profile_key",
@@ -3451,7 +3449,6 @@
         "build_audio_split_output_path",
         "command_to_text",
         "duration_mismatch",
-        "escape_concat_path",
         "expected_audio_profile",
         "ffmpeg_base_command",
         "format_duration",
@@ -3495,8 +3492,8 @@
     "get_audio_info": {
       "class": "AudioProbeMixin",
       "line_start": 33,
-      "line_end": 139,
-      "loc": 107,
+      "line_end": 146,
+      "loc": 114,
       "doc": "Возвращает длительность и фактический аудиопрофиль через один вызов ffprobe.",
       "calls": [
         "command_to_text",
@@ -3514,8 +3511,8 @@
     },
     "get_duration": {
       "class": "AudioProbeMixin",
-      "line_start": 141,
-      "line_end": 143,
+      "line_start": 148,
+      "line_end": 150,
       "loc": 3,
       "doc": "Возвращает длительность файла через ffprobe и логирует реальные причины ошибок.",
       "calls": [
@@ -3528,8 +3525,8 @@
     },
     "format_duration": {
       "class": "AudioProbeMixin",
-      "line_start": 145,
-      "line_end": 148,
+      "line_start": 152,
+      "line_end": 155,
       "loc": 4,
       "doc": "",
       "calls": [],
@@ -3900,8 +3897,7 @@
       "doc": "Экранирует путь для ffmpeg concat demuxer.",
       "calls": [],
       "called_by": [
-        "concat_video_files_copy",
-        "process_single_folder"
+        "concat_video_files_copy"
       ],
       "module": "videovaudio/core/paths.py"
     },
@@ -4007,8 +4003,8 @@
     "problem_guidance": {
       "class": "ProblemEventsMixin",
       "line_start": 23,
-      "line_end": 81,
-      "loc": 59,
+      "line_end": 91,
+      "loc": 69,
       "doc": "Единые пояснения, чтобы Codex видел влияние и следующий шаг.",
       "calls": [],
       "called_by": [
@@ -4018,8 +4014,8 @@
     },
     "sanitize_problem_value": {
       "class": "ProblemEventsMixin",
-      "line_start": 83,
-      "line_end": 128,
+      "line_start": 93,
+      "line_end": 138,
       "loc": 46,
       "doc": "Не даёт одной ошибке раздуть JSONL до мегабайт.",
       "calls": [
@@ -4035,8 +4031,8 @@
     },
     "error_signature": {
       "class": "ProblemEventsMixin",
-      "line_start": 130,
-      "line_end": 164,
+      "line_start": 140,
+      "line_end": 174,
       "loc": 35,
       "doc": "Стабильная сигнатура группирует одинаковые сбои без привязки к путям.",
       "calls": [],
@@ -4047,9 +4043,9 @@
     },
     "default_resolution_status": {
       "class": "ProblemEventsMixin",
-      "line_start": 166,
-      "line_end": 178,
-      "loc": 13,
+      "line_start": 176,
+      "line_end": 187,
+      "loc": 12,
       "doc": "Отделяет реальные дефекты программы от ожидаемых пропусков и повторов.",
       "calls": [],
       "called_by": [
@@ -4059,8 +4055,8 @@
     },
     "write_problem": {
       "class": "ProblemEventsMixin",
-      "line_start": 180,
-      "line_end": 396,
+      "line_start": 189,
+      "line_end": 405,
       "loc": 217,
       "doc": "Записывает структурированное событие, дедуплицирует повторы и возвращает event_id.",
       "calls": [
@@ -4104,8 +4100,8 @@
     },
     "mark_problem_recovered": {
       "class": "ProblemEventsMixin",
-      "line_start": 398,
-      "line_end": 412,
+      "line_start": 407,
+      "line_end": 421,
       "loc": 15,
       "doc": "Связывает исходную проблему с успешным результатом повторной попытки.",
       "calls": [
@@ -4121,8 +4117,8 @@
     },
     "mark_problem_unresolved": {
       "class": "ProblemEventsMixin",
-      "line_start": 414,
-      "line_end": 428,
+      "line_start": 423,
+      "line_end": 437,
       "loc": 15,
       "doc": "Фиксирует неуспешное восстановление с привязкой к исходному событию.",
       "calls": [
@@ -4152,8 +4148,8 @@
     "build_health_record": {
       "class": "DiagnosticsHealthHistoryMixin",
       "line_start": 37,
-      "line_end": 148,
-      "loc": 112,
+      "line_end": 154,
+      "loc": 118,
       "doc": "Одна компактная строка на запуск для поиска регрессий.",
       "calls": [
         "diagnostic_status_counts",
@@ -4167,8 +4163,8 @@
     },
     "append_health_record": {
       "class": "DiagnosticsHealthHistoryMixin",
-      "line_start": 150,
-      "line_end": 172,
+      "line_start": 156,
+      "line_end": 178,
       "loc": 23,
       "doc": "Хранит до 120 дней компактной истории качества.",
       "calls": [
@@ -4412,8 +4408,8 @@
     },
     "system_resource_sample": {
       "class": "DiagnosticsResourcesMixin",
-      "line_start": 23,
-      "line_end": 108,
+      "line_start": 34,
+      "line_end": 119,
       "loc": 86,
       "doc": "Снимает память, CPU и свободное место без внешних зависимостей.",
       "calls": [],
@@ -4425,8 +4421,8 @@
     },
     "resource_snapshot": {
       "class": "DiagnosticsResourcesMixin",
-      "line_start": 110,
-      "line_end": 118,
+      "line_start": 121,
+      "line_end": 129,
       "loc": 9,
       "doc": "Компактные ресурсы системы в момент проблемы.",
       "calls": [
@@ -4439,8 +4435,8 @@
     },
     "reset_run_resource_metrics": {
       "class": "DiagnosticsResourcesMixin",
-      "line_start": 120,
-      "line_end": 137,
+      "line_start": 131,
+      "line_end": 148,
       "loc": 18,
       "doc": "Начинает компактное агрегирование ресурсов для текущей очереди.",
       "calls": [
@@ -4454,8 +4450,8 @@
     },
     "sample_run_resources": {
       "class": "DiagnosticsResourcesMixin",
-      "line_start": 139,
-      "line_end": 219,
+      "line_start": 150,
+      "line_end": 230,
       "loc": 81,
       "doc": "Обновляет агрегаты; отдельные heartbeat-снимки в лог не добавляет.",
       "calls": [
@@ -4470,8 +4466,8 @@
     },
     "run_resource_metrics_summary": {
       "class": "DiagnosticsResourcesMixin",
-      "line_start": 221,
-      "line_end": 269,
+      "line_start": 232,
+      "line_end": 280,
       "loc": 49,
       "doc": "Возвращает только итоговые агрегаты, сохраняя лог маленьким.",
       "calls": [
@@ -4707,8 +4703,8 @@
     },
     "compact_process_log": {
       "class": "ProcessRunnerMixin",
-      "line_start": 16,
-      "line_end": 47,
+      "line_start": 18,
+      "line_end": 49,
       "loc": 32,
       "doc": "Ограничивает сохранённый ошибочный вывод процесса без потери начала и хвоста.",
       "calls": [],
@@ -4719,8 +4715,8 @@
     },
     "remove_success_process_log": {
       "class": "ProcessRunnerMixin",
-      "line_start": 49,
-      "line_end": 60,
+      "line_start": 51,
+      "line_end": 62,
       "loc": 12,
       "doc": "Успешный служебный вывод не хранится: полезные метрики уже есть в итоговом JSON.",
       "calls": [],
@@ -4731,8 +4727,8 @@
     },
     "make_process_log_path": {
       "class": "ProcessRunnerMixin",
-      "line_start": 62,
-      "line_end": 70,
+      "line_start": 64,
+      "line_end": 72,
       "loc": 9,
       "doc": "Создаёт отдельный файл под полный вывод конкретного процесса.",
       "calls": [
@@ -4745,8 +4741,8 @@
     },
     "completed_process": {
       "class": "ProcessRunnerMixin",
-      "line_start": 72,
-      "line_end": 77,
+      "line_start": 74,
+      "line_end": 79,
       "loc": 6,
       "doc": "CompletedProcess с метаданными, нужными для диагностики Codex.",
       "calls": [],
@@ -4757,8 +4753,8 @@
     },
     "terminate_process": {
       "class": "ProcessRunnerMixin",
-      "line_start": 79,
-      "line_end": 104,
+      "line_start": 81,
+      "line_end": 106,
       "loc": 26,
       "doc": "Мгновенно останавливает ffmpeg/ffprobe процесс и дочерние процессы.",
       "calls": [],
@@ -4770,8 +4766,8 @@
     },
     "terminate_active_processes": {
       "class": "ProcessRunnerMixin",
-      "line_start": 106,
-      "line_end": 112,
+      "line_start": 108,
+      "line_end": 114,
       "loc": 7,
       "doc": "Останавливает все текущие ffmpeg-процессы при нажатии отмены.",
       "calls": [
@@ -4786,8 +4782,8 @@
     },
     "request_cancel": {
       "class": "ProcessRunnerMixin",
-      "line_start": 114,
-      "line_end": 121,
+      "line_start": 116,
+      "line_end": 123,
       "loc": 8,
       "doc": "Обработчик кнопки отмены.",
       "calls": [
@@ -4802,9 +4798,9 @@
     },
     "run_process": {
       "class": "ProcessRunnerMixin",
-      "line_start": 123,
-      "line_end": 380,
-      "loc": 258,
+      "line_start": 125,
+      "line_end": 389,
+      "loc": 265,
       "doc": "Запускает процесс без PIPE-зависаний; хранит полный вывод только при сбое.",
       "calls": [
         "command_to_text",
@@ -5139,8 +5135,8 @@
     "process_queue": {
       "class": "AudioRunMixin",
       "line_start": 18,
-      "line_end": 325,
-      "loc": 308,
+      "line_end": 326,
+      "loc": 309,
       "doc": "Обработка всей очереди папок по снимку очереди на момент старта.",
       "calls": [
         "begin_run_diagnostics",
@@ -5163,8 +5159,8 @@
     },
     "start": {
       "class": "AudioRunMixin",
-      "line_start": 327,
-      "line_end": 366,
+      "line_start": 328,
+      "line_end": 367,
       "loc": 40,
       "doc": "",
       "calls": [
@@ -5504,8 +5500,8 @@
     "get_source_identity": {
       "class": "RuntimeContextMixin",
       "line_start": 46,
-      "line_end": 118,
-      "loc": 73,
+      "line_end": 125,
+      "loc": 80,
       "doc": "Хэширует весь модульный source tree, чтобы build_id менялся вместе с кодом.",
       "calls": [
         "sha256_file"
@@ -5517,8 +5513,8 @@
     },
     "get_runtime_context": {
       "class": "RuntimeContextMixin",
-      "line_start": 120,
-      "line_end": 167,
+      "line_start": 127,
+      "line_end": 174,
       "loc": 48,
       "doc": "",
       "calls": [
@@ -5532,8 +5528,8 @@
     },
     "get_log_storage_stats": {
       "class": "RuntimeContextMixin",
-      "line_start": 169,
-      "line_end": 220,
+      "line_start": 176,
+      "line_end": 227,
       "loc": 52,
       "doc": "",
       "calls": [],

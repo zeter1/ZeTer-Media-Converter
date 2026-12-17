@@ -35,12 +35,14 @@ class AudioFileConversionMixin:
         )
 
         # CODEX-PHASE A1: build the primary/fallback FFmpeg command.
-        def build_conversion_command(disable_joint_stereo=False):
+        def build_conversion_command(disable_joint_stereo=False, repair_timeline=False):
             audio_filter = (
                 f"aresample={self.OUTPUT_SAMPLE_RATE_HZ}:async=1:first_pts=0"
                 if disable_joint_stereo
                 else f"aresample={self.OUTPUT_SAMPLE_RATE_HZ},asetpts=N/SR/TB"
             )
+            if repair_timeline:
+                audio_filter = f"asetpts=PTS-STARTPTS,aresample={self.OUTPUT_SAMPLE_RATE_HZ}:async=1:first_pts=0"
             command = [
                 *self.ffmpeg_base_command(),
                 "-nostdin", "-y", "-i", file_path,
@@ -376,20 +378,56 @@ class AudioFileConversionMixin:
                     if (input_info.get("duration_source") != "format"
                             and expected > 0
                             and self.duration_mismatch(expected, duration_seconds)[0]):
-                        self.write_problem(
-                            "media_file_skipped",
-                            "MP3 не прошёл проверку длительности исходного аудио; файл исключён из склейки.",
-                            severity="warning",
-                            file=file_path,
-                            output=out_path,
+                        fallback_mode = "audio_timeline_repair"
+                        fallback_event_id = self.write_problem(
+                            "audio_duration_mismatch_retry",
+                            "Длительность MP3 отличается от исходного аудио; повтор с сохранением временной шкалы.",
+                            severity="warning", file=file_path, output=out_path,
                             expected_duration_seconds=expected,
                             actual_duration_seconds=duration_seconds,
                         )
-                        return {
-                            "success": False, "skipped": True,
-                            "skip_code": "output_duration_mismatch",
-                            "index": index, "file": file_path, "name": base_name,
-                            "reason": "Длительность MP3 отличается от исходного аудио",
+                        repair_cmd = build_conversion_command(repair_timeline=True)
+                        os.remove(out_path)
+                        repair = self.run_process(
+                            repair_cmd, c_flags=c_flags, timeout=1800,
+                            operation="convert_single_file_timeline_repair",
+                            file_path=file_path, report_process_failure=False,
+                        )
+                        if repair.returncode == -999 or self.cancel_requested:
+                            self.mark_problem_unresolved(fallback_event_id, fallback_mode, reason="cancelled")
+                            return {"success": False, "cancelled": True, "index": index, "file": file_path}
+                        repaired_info = self.get_audio_info(out_path) if repair.returncode == 0 and os.path.isfile(out_path) else {}
+                        repaired_duration = float(repaired_info.get("duration_seconds", 0) or 0)
+                        mismatch, difference, tolerance = self.duration_mismatch(expected, repaired_duration)
+                        if (not math.isfinite(repaired_duration) or repaired_duration <= 0 or mismatch):
+                            self.mark_problem_unresolved(
+                                fallback_event_id, fallback_mode, file=file_path,
+                                expected_duration_seconds=expected, actual_duration_seconds=repaired_duration,
+                                returncode=repair.returncode,
+                            )
+                            self.write_problem(
+                                "media_file_skipped", "Повторная конвертация MP3 не прошла проверку длительности.",
+                                severity="warning", parent_event_id=fallback_event_id,
+                                file=file_path, output=out_path,
+                                expected_duration_seconds=expected, actual_duration_seconds=repaired_duration,
+                                difference_seconds=difference, tolerance_seconds=tolerance,
+                            )
+                            if os.path.exists(out_path):
+                                os.remove(out_path)
+                            return {"success": False, "skipped": True, "skip_code": "output_duration_mismatch",
+                                    "index": index, "file": file_path, "name": base_name,
+                                    "reason": "Длительность MP3 после повторной конвертации отличается от исходного аудио"}
+                        combined_elapsed = sum(float(getattr(item, "elapsed_seconds", 0) or 0) for item in (result, repair))
+                        result = repair
+                        result.elapsed_seconds = combined_elapsed
+                        cmd = repair_cmd
+                        audio_info = repaired_info
+                        duration_seconds = repaired_duration
+                        fallback_recovery_details = {
+                            "file": file_path, "fallback_mode": fallback_mode,
+                            "duration_validation": {"status": "validated", "expected_duration_seconds": expected,
+                                "actual_duration_seconds": repaired_duration, "difference_seconds": difference,
+                                "tolerance_seconds": tolerance},
                         }
                 if self.cancel_requested:
                     return {"success": False, "cancelled": True, "index": index, "file": file_path}
@@ -408,6 +446,8 @@ class AudioFileConversionMixin:
                     "path": final_separate,
                     "name": base_name,
                     "duration_seconds": duration_seconds,
+                    "duration_source": audio_info.get("duration_source"),
+                    "start_time_seconds": audio_info.get("start_time_seconds"),
                     "input_size_bytes": os.path.getsize(file_path) if os.path.isfile(file_path) else None,
                     "output_size_bytes": os.path.getsize(final_separate),
                     "elapsed_seconds": getattr(result, "elapsed_seconds", None),

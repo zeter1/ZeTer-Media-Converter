@@ -68,8 +68,11 @@ class RuntimeContextMixin:
                     "inspection_error": f"{type(error).__name__}: {error}",
                 }
 
-        launcher = os.path.join(self.app_dir, "ZeTer Media Converter.py")
-        package_dir = os.path.join(self.app_dir, "videovaudio")
+        source_root = self.app_dir
+        if not os.path.isfile(os.path.join(source_root, "ZeTer Media Converter.py")):
+            source_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        launcher = os.path.join(source_root, "ZeTer Media Converter.py")
+        package_dir = os.path.join(source_root, "videovaudio")
         source_files = []
         if os.path.isfile(launcher):
             source_files.append(launcher)
@@ -88,10 +91,13 @@ class RuntimeContextMixin:
         total_size = 0
         latest_mtime = 0.0
         relative_files = []
+        invalid_hashes = []
         for source_path in source_files:
-            relative = os.path.relpath(source_path, self.app_dir).replace("\\", "/")
+            relative = os.path.relpath(source_path, source_root).replace("\\", "/")
             relative_files.append(relative)
             file_hash = self.sha256_file(source_path)
+            if not re.fullmatch(r"[0-9a-f]{64}", str(file_hash or "")):
+                invalid_hashes.append(relative)
             digest.update(relative.encode("utf-8", errors="replace"))
             digest.update(b"\0")
             digest.update(str(file_hash).encode("utf-8", errors="replace"))
@@ -102,12 +108,13 @@ class RuntimeContextMixin:
             except OSError:
                 pass
 
-        source_sha256 = digest.hexdigest() if source_files else ""
+        source_sha256 = digest.hexdigest() if os.path.isfile(launcher) and source_files and not invalid_hashes else ""
         return {
             "path": launcher,
             "source_kind": "modular_python_tree",
             "file_count": len(relative_files),
             "files": relative_files,
+            "unhashed_files": invalid_hashes,
             "size_bytes": total_size,
             "modified_at": (
                 datetime.fromtimestamp(latest_mtime).isoformat(timespec="seconds")

@@ -110,7 +110,7 @@ class AudioRunMixin:
             )
             if cancelled:
                 run_status = "cancelled"
-            elif failed_results:
+            elif failed_results or skipped_problem_count:
                 run_status = "completed_with_errors"
             elif skipped_media_count or skipped_folder_results:
                 run_status = "completed_with_skips"
@@ -147,7 +147,7 @@ class AudioRunMixin:
             self.log_message(f"\n{'='*60}")
             if cancelled:
                 self.log_message("⚠️ ОБРАБОТКА ОТМЕНЕНА ПОЛЬЗОВАТЕЛЕМ", level="warning")
-            elif failed_results:
+            elif failed_results or skipped_problem_count:
                 self.log_message("❌ ОЧЕРЕДЬ ЗАВЕРШЕНА С ОШИБКАМИ", level="error")
             else:
                 self.log_message("🎉 ВСЯ ОЧЕРЕДЬ ОБРАБОТАНА УСПЕШНО!")
@@ -179,7 +179,7 @@ class AudioRunMixin:
             self.log_message(f"🧾 Лог проблем: {self.problem_log_file}")
             self.log_message(f"{'='*60}\n")
 
-            if not cancelled and not failed_results:
+            if not cancelled and not failed_results and not skipped_problem_count:
                 self.folder_queue.clear()
                 self.log_message(
                     "🧹 Очередь очищена: папки обработаны или корректно пропущены"
@@ -192,7 +192,7 @@ class AudioRunMixin:
                         *success_results,
                         *skipped_folder_results,
                     ]
-                    if result.get("folder")
+                    if result.get("folder") and not result.get("skipped_problem_files")
                 }
                 if completed_folder_keys:
                     self.folder_queue = [
@@ -210,7 +210,8 @@ class AudioRunMixin:
                     "Завершено с ошибками", 
                     f"Успешно папок: {len(success_results)}\n"
                     f"Корректно пропущено папок: {len(skipped_folder_results)}\n"
-                    f"С ошибками: {len(failed_results)}\n\n"
+                    f"Папок с ошибками: {len(failed_results)}\n"
+                    f"Пропущено проблемных видео: {skipped_problem_count}\n\n"
                     f"Проблемные папки оставлены в очереди.\n\n"
                     f"Подробные логи:\n{self.log_dir}"
                 ))

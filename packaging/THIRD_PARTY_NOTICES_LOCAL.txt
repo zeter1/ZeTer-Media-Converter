@@ -1,0 +1,10 @@
+ZeTer Media Converter 3.3.6 - Windows local release
+FFmpeg and FFprobe 8.0.1-full_build-www.gyan.dev, Windows x64, GPLv3.
+Distributor: https://www.gyan.dev/ffmpeg/builds/
+Exact upstream FFmpeg source: https://github.com/FFmpeg/FFmpeg/commit/894da5ca7d
+Release source: https://github.com/FFmpeg/FFmpeg/tree/n8.0.1
+Local packaged FFmpeg SHA256: 74db6c184a03dba2bdfe23e1a1f41cf5a8385bc1de6a7a1b26db1dc541abef93
+Local packaged FFprobe SHA256: 55bb6c6289367ae2383efa86b26bf2596f8adb72ac747360eb13df162354161c
+CPython 3.13.6, Tcl/Tk, PyInstaller 6.15.0; upstream licensing applies.
+The bundled FFmpeg components are distributed with GPL-3.0-FFmpeg.txt.
+The executable is unsigned.

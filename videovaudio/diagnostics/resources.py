@@ -17,6 +17,17 @@ from collections import Counter
 from datetime import datetime, timezone
 import json
 import shutil
+import math
+
+
+def adaptive_worker_limit(configured, memory):
+    """Bound concurrent audio conversions by currently available physical RAM."""
+    configured = max(1, int(configured))
+    available = memory.get("available_physical_bytes")
+    if not isinstance(available, (int, float)) or not math.isfinite(available):
+        return configured
+    # Reserve 512 MiB for the OS; budget 512 MiB per active conversion.
+    return max(1, min(configured, int((available - 512 * 1024**2) // (512 * 1024**2))))
 
 
 class DiagnosticsResourcesMixin:

@@ -2,7 +2,7 @@
 
 ## Готовый бинарник
 
-Версия приложения: **3.3.5** (Windows 10/11, x64).
+Версия приложения: **3.3.6** (Windows 10/11, x64).
 [Скачать последний опубликованный релиз](https://github.com/zeter1/ZeTer-Media-Converter/releases/latest).
 
 Файл **ZeTer-Media-Converter.exe** содержит Python, Tkinter, FFmpeg и FFprobe.
@@ -45,3 +45,7 @@ FFmpeg/FFprobe 9.0.2 essentials (GPLv3).
 FFmpeg GPLv3 и ссылка на соответствующие исходники указаны в
 `packaging/THIRD_PARTY_NOTICES.txt`; тот же файл и лицензия GPLv3
 прикладываются к GitHub Release.
+
+## Release v3.3.6 (local Windows build)
+
+The published v3.3.6 EXE uses Python 3.13.6, PyInstaller 6.15.0, FFmpeg/FFprobe 8.0.1 full build (Gyan), because the pinned 9.0.2 archive returned HTTP 503. The GitHub workflow is manual-only and describes the alternative pinned build recipe, not the actual v3.3.6 asset. The actual release notices and SHA256 are attached to the release. The previous tag is not modified.

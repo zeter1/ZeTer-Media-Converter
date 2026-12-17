@@ -76,3 +76,14 @@ samples по обе стороны границы частей при умень
 - summary/problem/report ссылки существуют;
 - bounded process logs и retention не сломаны;
 - `diagnostics_integrity` не сообщает structural/semantic mismatch.
+
+## Регрессии 3.3.6
+
+Из корня проекта:
+
+    python -m unittest discover -s tools -p "test_*.py" -v
+    python tools/test_completion_notification.py --gui
+    python tools/generate_code_index.py
+    python tools/verify_project.py
+
+tools/test_336_regressions.py проверяет параллельный настоящий FFprobe, хэш из фактической runtime-папки, RED/GREEN повторной конвертации, отклонение повторного укороченного MP3 с сохранением прежнего результата, реальный разрыв PTS с контролем звука и тишины, MP3 padding на 60 элементах и точное перекодирование 600 элементов, классификацию проблемных пропусков и ограничение параллелизма. Пороги целостности и лимит 10 часов не изменены. Прогноз padding и бюджет памяти — эвристики, не гарантии производительности; нужны реальные большие задачи для измерения эффекта.

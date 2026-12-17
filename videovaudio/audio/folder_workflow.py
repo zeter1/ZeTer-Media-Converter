@@ -14,7 +14,44 @@ import json
 import shutil
 import tempfile
 import filecmp
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import math
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from videovaudio.diagnostics.resources import adaptive_worker_limit
+
+
+def write_audio_concat_manifest(path, results, escape_path):
+    """Use verified durations to avoid repeated MP3 bitrate-based offset estimation."""
+    with open(path, "w", encoding="utf-8") as manifest:
+        for item in results:
+            manifest.write(f"file '{escape_path(item['path'])}'\n")
+            duration = float(item.get("duration_seconds") or 0)
+            if math.isfinite(duration) and duration > 0:
+                manifest.write(f"duration {duration:.6f}\n")
+
+
+def estimated_concat_padding(results, frame_samples=1152):
+    """Estimate gapless MP3 padding lost at inner copy-concat boundaries.
+
+    Only use positively identified MP3 stream durations with encoder delay;
+    older probes reporting frame-aligned raw durations are not evidence.
+    """
+    padding = 0.0
+    for item in results[1:-1]:
+        profile = item.get("audio_profile") or {}
+        if profile.get("codec_name") != "mp3" or item.get("duration_source") != "stream":
+            continue
+        rate = profile.get("sample_rate_hz")
+        start = item.get("start_time_seconds")
+        duration = item.get("duration_seconds")
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (rate, start, duration)):
+            continue
+        if rate < 32000 or not 0 < start < 0.1 or duration <= 0:
+            continue
+        frame = frame_samples / rate
+        if abs(duration / frame - round(duration / frame)) < 0.001:
+            continue
+        padding += max(0, math.ceil((duration + start) / frame - 0.001) * frame - duration)
+    return padding
 
 
 def preserve_previous_audio_outputs(separate_dir, split_dir, single_output_name):
@@ -66,6 +103,7 @@ class AudioFolderWorkflowMixin:
         folder_path = self.normalize_folder_path(folder_path)
         folder_name = os.path.basename(folder_path) or folder_path
         initial_event_ids = set(self.event_records)
+        preflight_event_id = None
         summary = {
             "folder": folder_path,
             "folder_name": folder_name,
@@ -264,10 +302,33 @@ class AudioFolderWorkflowMixin:
             )
             conversion_wall_started = time.perf_counter()
             with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-                futures = [executor.submit(self.convert_single_file, data) for data in task_data]
+                futures = set()
+                remaining = iter(task_data)
+                limits = []
                 completed = 0
 
-                for future in as_completed(futures):
+                def adaptive_results():
+                    exhausted = False
+                    while not self.cancel_requested:
+                        sampler = getattr(self, "system_resource_sample", None)
+                        memory = sampler().get("memory", {}) if sampler else {}
+                        limit = adaptive_worker_limit(self.max_workers, memory)
+                        if not limits or limits[-1] != limit:
+                            limits.append(limit)
+                        while not exhausted and len(futures) < limit and not self.cancel_requested:
+                            data = next(remaining, None)
+                            if data is None:
+                                exhausted = True
+                                break
+                            futures.add(executor.submit(self.convert_single_file, data))
+                        if not futures:
+                            return
+                        done, _ = wait(futures, return_when=FIRST_COMPLETED)
+                        for finished in done:
+                            futures.remove(finished)
+                            yield finished
+
+                for future in adaptive_results():
                     result = None
                     try:
                         result = future.result()
@@ -323,6 +384,7 @@ class AudioFolderWorkflowMixin:
                         for f in futures:
                             f.cancel()
                         break
+            summary["stage_metrics"]["adaptive_worker_limits"] = limits
             summary["stage_metrics"]["conversion_wall_seconds"] = (
                 time.perf_counter() - conversion_wall_started
             )
@@ -418,6 +480,7 @@ class AudioFolderWorkflowMixin:
                     else None
                 ),
                 "configured_max_workers": self.max_workers,
+                "adaptive_worker_limits": list(limits),
                 "overall_realtime_factor": (
                     total_converted_duration / conversion_wall
                     if conversion_wall > 0
@@ -507,15 +570,13 @@ class AudioFolderWorkflowMixin:
                 )
 
             self.set_status(f"🔗 Склейка аудио папки {folder_index}/{total_folders}...")
-            self.log_message("🔗 Склеиваю ВСЕ файлы без повторного перекодирования...")
+            self.log_message("🔗 Подготавливаю склейку всех проверенных MP3...")
 
             # CODEX-PHASE F6: concatenate all valid MP3 files; fallback to transcode if copy fails.
             full_audio = os.path.join(temp, "full_audio.mp3")
             list_file = os.path.join(temp, "concat_list.txt")
 
-            with open(list_file, "w", encoding="utf-8") as L:
-                for p in converted:
-                    L.write(f"file '{self.escape_concat_path(p)}'\n")
+            write_audio_concat_manifest(list_file, converted_results, self.escape_concat_path)
 
             concat_mode = "copy"
             cmd_concat = [
@@ -525,22 +586,52 @@ class AudioFolderWorkflowMixin:
                 "-avoid_negative_ts", "make_zero",
                 full_audio
             ]
-            self.update_active_state(
-                "concat_copy",
-                folder=folder_path,
-                operation="concat_full_audio",
-                output=full_audio,
-            )
-            concat_copy_started = time.perf_counter()
-            concat_result = self.run_process(
-                cmd_concat,
-                c_flags=c_flags,
-                operation="concat_full_audio",
-                file_path=list_file
-            )
-            summary["stage_metrics"]["concat_copy_seconds"] = (
-                time.perf_counter() - concat_copy_started
-            )
+            total_verified = sum(float(item.get("duration_seconds") or 0) for item in converted_results)
+            padding_estimate = estimated_concat_padding(converted_results, self.MP3_FRAME_SAMPLES)
+            _, _, preflight_tolerance = self.duration_mismatch(total_verified, total_verified)
+            summary["stage_metrics"]["concat_predicted_padding_seconds"] = padding_estimate
+            planned_transcode = padding_estimate > preflight_tolerance + 1.0
+            summary["stage_metrics"]["concat_preflight_transcode"] = planned_transcode
+            if planned_transcode:
+                copy_cmd = cmd_concat
+                cmd_concat = [
+                    *self.ffmpeg_base_command(),
+                    "-nostdin", "-y", "-f", "concat", "-safe", "0", "-i", list_file,
+                    "-af", f"aresample={self.OUTPUT_SAMPLE_RATE_HZ},asetpts=N/SR/TB",
+                    "-ar", str(self.OUTPUT_SAMPLE_RATE_HZ), "-ac", str(self.OUTPUT_CHANNELS),
+                    "-c:a", "libmp3lame", "-b:a", self.bitrate, full_audio,
+                ]
+                concat_mode = "transcode_preflight"
+                self.log_message(
+                    f"🔗 Точная склейка сразу: прогноз накопленного MP3 padding {padding_estimate:.2f} сек."
+                )
+                self.update_active_state("concat_preflight", folder=folder_path, output=full_audio)
+                started = time.perf_counter()
+                concat_result = self.run_process(
+                    cmd_concat, c_flags=c_flags, operation="concat_preflight_transcode", file_path=list_file,
+                    report_process_failure=False,
+                )
+                summary["stage_metrics"]["concat_preflight_seconds"] = time.perf_counter() - started
+                if concat_result.returncode not in (0, -999) and not self.cancel_requested:
+                    preflight_event_id = self.write_problem(
+                        "concat_preflight_failed_retry_copy",
+                        "Предварительная точная склейка не удалась; проверяю обычную быструю склейку.",
+                        folder=folder_path, returncode=concat_result.returncode,
+                        diagnostic_excerpt=concat_result.stderr,
+                    )
+                    concat_mode = "copy"
+                    cmd_concat = copy_cmd
+                    if os.path.exists(full_audio):
+                        os.remove(full_audio)
+            if concat_mode == "copy":
+                self.update_active_state(
+                    "concat_copy", folder=folder_path, operation="concat_full_audio", output=full_audio,
+                )
+                concat_copy_started = time.perf_counter()
+                concat_result = self.run_process(
+                    cmd_concat, c_flags=c_flags, operation="concat_full_audio", file_path=list_file,
+                )
+                summary["stage_metrics"]["concat_copy_seconds"] = time.perf_counter() - concat_copy_started
 
             concat_retry_event_id = None
             if concat_result.returncode not in (0, -999) and not self.cancel_requested:
@@ -849,6 +940,12 @@ class AudioFolderWorkflowMixin:
                     folder=folder_path, actual_duration_seconds=full_dur,
                     elapsed_seconds=summary["stage_metrics"]["concat_fallback_seconds"],
                 )
+            if preflight_event_id:
+                self.mark_problem_recovered(
+                    preflight_event_id, "concat_validated_alternative",
+                    folder=folder_path, actual_duration_seconds=full_dur,
+                )
+                preflight_event_id = None
             summary["concat_validation"] = {
                 "mode": concat_mode,
                 "expected_duration_seconds": total_original,
@@ -937,7 +1034,14 @@ class AudioFolderWorkflowMixin:
                 "output_files": [dict(part) for part in self.last_split_validation['parts']],
             })
 
-            self.log_message(f"✅ Папка '{folder_name}' обработана успешно!")
+            if summary["skipped_problem_files"]:
+                self.log_message(
+                    f"⚠️ Папка '{folder_name}' обработана частично: "
+                    f"проблемных файлов {summary['skipped_problem_files']}.",
+                    level="warning",
+                )
+            else:
+                self.log_message(f"✅ Папка '{folder_name}' обработана успешно!")
             self.log_message(f"📍 Результаты сохранены в: {main_output_path}")
             return summary
 
@@ -955,6 +1059,11 @@ class AudioFolderWorkflowMixin:
             return summary
         # CODEX-PHASE F9: unconditional temp cleanup and final active-state update.
         finally:
+            if preflight_event_id:
+                self.mark_problem_unresolved(
+                    preflight_event_id, "concat_validated_alternative",
+                    folder=folder_path, reason=summary.get("status"),
+                )
             summary.setdefault("finished_at", self.now_iso())
             collect_folder_event_ids()
             cleanup_started = time.perf_counter()
