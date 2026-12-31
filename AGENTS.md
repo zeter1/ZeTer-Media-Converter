@@ -80,3 +80,9 @@ python tools/find_owner.py "ffmpeg timeout"
 python "ZeTer Media Converter.py"
 ```
 Последняя команда — runtime UI smoke; FFmpeg flows проверять на Windows с реальными `ffmpeg`/`ffprobe` и короткими тестовыми media.
+
+## Обязательный CHANGELOG
+
+- Единственный журнал — `CHANGELOG.md`. Перед изменениями прочитайте [правила](docs/CHANGELOG_GUIDE.md) и [шаблон](docs/CHANGELOG_TEMPLATE.md).
+- Каждую принятую значимую правку опишите на русском: причина, результат и польза, детали, совместимость, фактические проверки и ограничения. Сохраняйте технические имена на английском и действующие правила версий.
+- Обновляйте журнал вместе с правкой, сверяйте с diff, не придумывайте факты. Выполните `python tools/check_changelog_contract.py`. Не меняйте README и версию приложения только ради журнала.
